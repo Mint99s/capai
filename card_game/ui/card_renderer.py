@@ -105,104 +105,140 @@ class CardRenderer:
     
     def _draw_card_content(self, surface, card, x, y, width, height, scale):
         """
-        绘制卡牌内容
+        绘制卡牌内容（优化布局）
         """
         # 计算缩放后的坐标
-        padding = int(10 * scale)
+        padding = int(8 * scale)
         inner_x = x + padding
         inner_y = y + padding
         inner_width = width - 2 * padding
         inner_height = height - 2 * padding
         
-        # 绘制卡牌类型
-        type_name = get_card_type_name(card.card_type)
-        type_surface = self.fonts['small'].render(type_name, True, BLACK)
-        type_rect = type_surface.get_rect(centerx=x + width // 2, top=inner_y)
-        surface.blit(type_surface, type_rect)
+        current_y = inner_y
         
-        # 绘制费用
-        cost_text = f"费用: {card.cost}"
-        cost_surface = self.fonts['small'].render(cost_text, True, (100, 50, 150))
-        cost_rect = cost_surface.get_rect(topleft=(inner_x, inner_y))
+        # 绘制费用（左上角）
+        cost_text = f"{card.cost}"
+        cost_surface = self.fonts['medium'].render(cost_text, True, (100, 50, 150))
+        cost_rect = cost_surface.get_rect(topleft=(inner_x, current_y))
         surface.blit(cost_surface, cost_rect)
         
-        # 绘制卡牌名称
-        name_surface = self.fonts['medium'].render(card.name, True, BLACK)
-        name_rect = name_surface.get_rect(centerx=x + width // 2, top=type_rect.bottom + 5)
+        # 绘制卡牌类型（右上角）
+        type_name = get_card_type_name(card.card_type)
+        type_surface = self.fonts['small'].render(type_name, True, BLACK)
+        type_rect = type_surface.get_rect(topright=(x + width - padding, current_y + 2))
+        surface.blit(type_surface, type_rect)
+        
+        current_y = max(cost_rect.bottom, type_rect.bottom) + 3
+        
+        # 绘制卡牌名称（居中）
+        name_font = self.fonts['small']
+        name_text = card.name
+        name_surface = name_font.render(name_text, True, BLACK)
+        
+        # 如果名称太长，缩小字体
+        if name_surface.get_width() > inner_width:
+            # 尝试截断名称
+            while len(name_text) > 2 and name_font.render(name_text + "...", True, BLACK).get_width() > inner_width:
+                name_text = name_text[:-1]
+            if len(name_text) < len(card.name):
+                name_text += "..."
+            name_surface = name_font.render(name_text, True, BLACK)
+        
+        name_rect = name_surface.get_rect(centerx=x + width // 2, top=current_y)
         surface.blit(name_surface, name_rect)
         
+        current_y = name_rect.bottom + 5
+        
         # 绘制图标区域
-        icon_top = name_rect.bottom + 5
-        icon_height = int(60 * scale)
-        icon_rect = pygame.Rect(inner_x, icon_top, inner_width, icon_height)
+        icon_height = int(55 * scale)
+        icon_rect = pygame.Rect(inner_x, current_y, inner_width, icon_height)
         
         if isinstance(card, MonsterCard):
             # 怪兽卡 - 绘制属性和等级
-            pygame.draw.rect(surface, get_attribute_color(card.attribute), icon_rect, 2)
+            attr_color = get_attribute_color(card.attribute)
+            pygame.draw.rect(surface, attr_color, icon_rect, 2)
+            pygame.draw.rect(surface, attr_color + (30,), (icon_rect.x + 1, icon_rect.y + 1, 
+                                                          icon_rect.width - 2, icon_rect.height - 2))
             
-            # 属性名称
+            # 属性名称（左）
             attr_name = get_attribute_name(card.attribute)
-            attr_surface = self.fonts['small'].render(attr_name, True, get_attribute_color(card.attribute))
-            attr_rect = attr_surface.get_rect(centerx=icon_rect.centerx, top=icon_rect.top + 5)
+            attr_surface = self.fonts['small'].render(attr_name, True, attr_color)
+            attr_rect = attr_surface.get_rect(topleft=(icon_rect.x + 5, icon_rect.y + 5))
             surface.blit(attr_surface, attr_rect)
             
-            # 等级
-            level_text = f"等级: {card.level}"
+            # 等级（右）
+            level_text = f"Lv.{card.level}"
             level_surface = self.fonts['small'].render(level_text, True, BLACK)
-            level_rect = level_surface.get_rect(centerx=icon_rect.centerx, top=attr_rect.bottom + 5)
+            level_rect = level_surface.get_rect(topright=(icon_rect.right - 5, icon_rect.y + 5))
             surface.blit(level_surface, level_rect)
             
-            # 攻击力/防御力
-            atk_def_text = f"ATK: {card.attack} / DEF: {card.defense}"
+            # 攻击力/防御力（底部居中）
+            atk_def_text = f"ATK:{card.attack} DEF:{card.defense}"
             atk_def_surface = self.fonts['small'].render(atk_def_text, True, BLACK)
-            atk_def_rect = atk_def_surface.get_rect(centerx=icon_rect.centerx, top=level_rect.bottom + 5)
+            atk_def_rect = atk_def_surface.get_rect(centerx=icon_rect.centerx, bottom=icon_rect.bottom - 5)
             surface.blit(atk_def_surface, atk_def_rect)
             
         elif isinstance(card, SpellCard):
             # 魔法卡 - 绘制效果类型
             pygame.draw.rect(surface, (50, 150, 200), icon_rect, 2)
+            pygame.draw.rect(surface, (50, 150, 200, 30), (icon_rect.x + 1, icon_rect.y + 1, 
+                                                          icon_rect.width - 2, icon_rect.height - 2))
             
-            effect_text = f"效果: {card.effect_type}"
-            effect_surface = self.fonts['small'].render(effect_text, True, (50, 150, 200))
+            effect_text = f"效果:{card.effect_type}"
+            effect_surface = self.fonts['small'].render(effect_text, True, (30, 100, 150))
             effect_rect = effect_surface.get_rect(centerx=icon_rect.centerx, centery=icon_rect.centery)
             surface.blit(effect_surface, effect_rect)
             
         elif isinstance(card, TrapCard):
             # 陷阱卡 - 绘制触发条件
             pygame.draw.rect(surface, (150, 50, 200), icon_rect, 2)
+            pygame.draw.rect(surface, (150, 50, 200, 30), (icon_rect.x + 1, icon_rect.y + 1, 
+                                                          icon_rect.width - 2, icon_rect.height - 2))
             
-            trigger_text = f"触发: {card.trigger_condition}"
-            trigger_surface = self.fonts['small'].render(trigger_text, True, (150, 50, 200))
+            trigger_text = f"触发:{card.trigger_condition}"
+            trigger_surface = self.fonts['small'].render(trigger_text, True, (100, 30, 150))
             trigger_rect = trigger_surface.get_rect(centerx=icon_rect.centerx, centery=icon_rect.centery)
             surface.blit(trigger_surface, trigger_rect)
         
+        current_y = icon_rect.bottom + 3
+        
         # 绘制描述区域
-        desc_top = icon_rect.bottom + 5
-        desc_height = inner_height - (desc_top - inner_y)
-        desc_rect = pygame.Rect(inner_x, desc_top, inner_width, desc_height)
+        desc_height = inner_height - (current_y - inner_y)
+        if desc_height < 20:
+            desc_height = 20
+        
+        desc_rect = pygame.Rect(inner_x, current_y, inner_width, desc_height)
         
         # 绘制边框
-        pygame.draw.rect(surface, GRAY, desc_rect, 1)
+        pygame.draw.rect(surface, (180, 180, 180), desc_rect, 1)
         
         # 绘制描述文本（换行）
-        self._draw_wrapped_text(surface, card.description, desc_rect, self.fonts['small'], BLACK)
+        if card.description:
+            # 缩小内边距
+            text_rect = pygame.Rect(desc_rect.x + 3, desc_rect.y + 2, 
+                                    desc_rect.width - 6, desc_rect.height - 4)
+            self._draw_wrapped_text(surface, card.description, text_rect, self.fonts['small'], BLACK)
     
     def _draw_wrapped_text(self, surface, text, rect, font, color):
         """
-        绘制换行文本
+        绘制换行文本（支持中文）
         """
-        words = text.split(' ')
-        lines = []
-        current_line = words[0] if words else ""
+        if not text:
+            return
         
-        for word in words[1:]:
-            test_line = current_line + " " + word
+        lines = []
+        current_line = ""
+        
+        for char in text:
+            test_line = current_line + char
             test_surface = font.render(test_line, True, color)
+            
             if test_surface.get_width() <= rect.width - 10:
                 current_line = test_line
             else:
-                lines.append(current_line)
-                current_line = word
+                if current_line:
+                    lines.append(current_line)
+                current_line = char
         
         if current_line:
             lines.append(current_line)

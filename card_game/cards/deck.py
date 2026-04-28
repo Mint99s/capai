@@ -114,26 +114,26 @@ def create_standard_deck(is_player=True):
     
     # 怪兽卡 (15张)
     monster_data = [
-        # 低级怪兽 (4星)
-        ("火焰剑士", 2, int(1800 * attack_modifier), int(1600 * defense_modifier), Attribute.FIRE, 4, "攻击力1800的火焰战士"),
-        ("水之精灵", 2, int(1600 * attack_modifier), int(1800 * defense_modifier), Attribute.WATER, 4, "防御力1800的水之精灵"),
-        ("岩石巨人", 2, int(1500 * attack_modifier), int(2000 * defense_modifier), Attribute.EARTH, 4, "高防御的岩石怪兽"),
-        ("疾风骑士", 2, int(1900 * attack_modifier), int(1300 * defense_modifier), Attribute.WIND, 4, "高攻击力的疾风骑士"),
-        ("光明天使", 2, int(1700 * attack_modifier), int(1700 * defense_modifier), Attribute.LIGHT, 4, "平衡型光属性怪兽"),
-        ("暗影刺客", 2, int(2000 * attack_modifier), int(1200 * defense_modifier), Attribute.DARK, 4, "高攻击力的暗属性刺客"),
+        # 低级怪兽 (4星) - 费用1
+        ("火焰剑士", 1, int(1800 * attack_modifier), int(1600 * defense_modifier), Attribute.FIRE, 4, "攻击力1800的战士"),
+        ("水之精灵", 1, int(1600 * attack_modifier), int(1800 * defense_modifier), Attribute.WATER, 4, "高防御水属性"),
+        ("岩石巨人", 1, int(1500 * attack_modifier), int(2000 * defense_modifier), Attribute.EARTH, 4, "高防御岩石怪兽"),
+        ("疾风骑士", 1, int(1900 * attack_modifier), int(1300 * defense_modifier), Attribute.WIND, 4, "高攻击力风属性"),
+        ("光明天使", 1, int(1700 * attack_modifier), int(1700 * defense_modifier), Attribute.LIGHT, 4, "平衡光属性"),
+        ("暗影刺客", 1, int(2000 * attack_modifier), int(1200 * defense_modifier), Attribute.DARK, 4, "高攻暗属性"),
         
-        # 中级怪兽 (5-6星)
-        ("炎龙", 4, int(2400 * attack_modifier), int(1800 * defense_modifier), Attribute.FIRE, 6, "强大的火焰龙"),
-        ("海神", 4, int(2200 * attack_modifier), int(2200 * defense_modifier), Attribute.WATER, 6, "平衡型水属性怪兽"),
-        ("大地之王", 4, int(2000 * attack_modifier), int(2600 * defense_modifier), Attribute.EARTH, 6, "超高防御的大地怪兽"),
-        ("风暴使者", 4, int(2500 * attack_modifier), int(1600 * defense_modifier), Attribute.WIND, 6, "超高攻击力的风属性怪兽"),
+        # 中级怪兽 (5-6星) - 费用2
+        ("炎龙", 2, int(2400 * attack_modifier), int(1800 * defense_modifier), Attribute.FIRE, 6, "强大火焰龙"),
+        ("海神", 2, int(2200 * attack_modifier), int(2200 * defense_modifier), Attribute.WATER, 6, "平衡水属性"),
+        ("大地之王", 2, int(2000 * attack_modifier), int(2600 * defense_modifier), Attribute.EARTH, 6, "超高防御大地"),
+        ("风暴使者", 2, int(2500 * attack_modifier), int(1600 * defense_modifier), Attribute.WIND, 6, "超高攻风属性"),
         
-        # 高级怪兽 (7-8星)
-        ("炎狱魔王", 6, int(3000 * attack_modifier), int(2500 * defense_modifier), Attribute.FIRE, 8, "强大的炎狱魔王"),
-        ("深海龙王", 6, int(2800 * attack_modifier), int(2800 * defense_modifier), Attribute.WATER, 8, "平衡型高级水属性怪兽"),
-        ("岩石泰坦", 6, int(2600 * attack_modifier), int(3200 * defense_modifier), Attribute.EARTH, 8, "超高防御的岩石泰坦"),
-        ("光翼神龙", 6, int(3200 * attack_modifier), int(2200 * defense_modifier), Attribute.LIGHT, 8, "超高攻击力的光翼神龙"),
-        ("暗黑骑士", 6, int(3100 * attack_modifier), int(2400 * defense_modifier), Attribute.DARK, 8, "强大的暗黑骑士"),
+        # 高级怪兽 (7-8星) - 费用3
+        ("炎狱魔王", 3, int(3000 * attack_modifier), int(2500 * defense_modifier), Attribute.FIRE, 8, "强大炎狱魔王"),
+        ("深海龙王", 3, int(2800 * attack_modifier), int(2800 * defense_modifier), Attribute.WATER, 8, "平衡高级水属性"),
+        ("岩石泰坦", 3, int(2600 * attack_modifier), int(3200 * defense_modifier), Attribute.EARTH, 8, "超高防御泰坦"),
+        ("光翼神龙", 3, int(3200 * attack_modifier), int(2200 * defense_modifier), Attribute.LIGHT, 8, "超高攻光翼龙"),
+        ("暗黑骑士", 3, int(3100 * attack_modifier), int(2400 * defense_modifier), Attribute.DARK, 8, "强大暗黑骑士"),
     ]
     
     for i, data in enumerate(monster_data):
@@ -151,16 +151,16 @@ def create_standard_deck(is_player=True):
     
     # 魔法卡 (10张)
     spell_data = [
-        ("火球术", 2, "damage", 1500, "enemy", "对敌人造成1500点伤害"),
-        ("治愈之光", 2, "heal", 2000, "player", "恢复2000点生命值"),
-        ("闪电链", 3, "damage", 2500, "enemy", "对敌人造成2500点伤害"),
-        ("抽卡术", 1, "draw", 2, "self", "抽取2张卡牌"),
+        ("火球术", 1, "damage", 1500, "enemy", "造成1500伤害"),
+        ("治愈之光", 1, "heal", 2000, "player", "恢复2000生命"),
+        ("闪电链", 2, "damage", 2500, "enemy", "造成2500伤害"),
+        ("抽卡术", 1, "draw", 2, "self", "抽2张卡牌"),
         ("能量充能", 1, "energy", 3, "player", "恢复3点能量"),
-        ("力量增幅", 3, "buff", 500, "all_monsters", "所有己方怪兽攻击力+500"),
-        ("弱化诅咒", 3, "debuff", 500, "enemy_monsters", "所有敌方怪兽攻击力-500"),
-        ("神圣治愈", 4, "heal", 4000, "player", "恢复4000点生命值"),
-        ("烈焰风暴", 5, "damage", 4000, "enemy", "对敌人造成4000点伤害"),
-        ("命运抽卡", 2, "draw", 3, "self", "抽取3张卡牌"),
+        ("力量增幅", 2, "buff", 500, "all_monsters", "己方攻击+500"),
+        ("弱化诅咒", 2, "debuff", 500, "enemy_monsters", "敌方攻击-500"),
+        ("神圣治愈", 3, "heal", 4000, "player", "恢复4000生命"),
+        ("烈焰风暴", 4, "damage", 4000, "enemy", "造成4000伤害"),
+        ("命运抽卡", 2, "draw", 3, "self", "抽3张卡牌"),
     ]
     
     for i, data in enumerate(spell_data):
@@ -177,11 +177,11 @@ def create_standard_deck(is_player=True):
     
     # 陷阱卡 (5张)
     trap_data = [
-        ("攻击无效", 2, "on_attack", "negate_attack", 0, "无效一次敌方攻击"),
-        ("反击陷阱", 2, "on_damage", "damage", 1000, "受到伤害时对敌人造成1000点伤害"),
-        ("破坏陷阱", 3, "on_attack", "destroy_monster", 0, "敌方攻击时破坏其一只怪兽"),
-        ("治愈陷阱", 2, "on_damage", "heal", 1500, "受到伤害时恢复1500点生命值"),
-        ("抽卡陷阱", 1, "on_turn_end", "draw", 2, "回合结束时抽取2张卡牌"),
+        ("攻击无效", 1, "on_attack", "negate_attack", 0, "无效敌方攻击"),
+        ("反击陷阱", 1, "on_damage", "damage", 1000, "反击1000伤害"),
+        ("破坏陷阱", 2, "on_attack", "destroy_monster", 0, "破坏敌方怪兽"),
+        ("治愈陷阱", 1, "on_damage", "heal", 1500, "恢复1500生命"),
+        ("抽卡陷阱", 1, "on_turn_end", "draw", 2, "回合结束抽2卡"),
     ]
     
     for i, data in enumerate(trap_data):
