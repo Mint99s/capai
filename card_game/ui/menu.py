@@ -184,8 +184,7 @@ class MainMenu(Menu):
         """
         显示帮助
         """
-        # 这里可以实现帮助界面
-        print("显示游戏帮助...")
+        self.game_manager.show_help()
     
     def _quit_game(self):
         """
@@ -293,6 +292,104 @@ class GameOverMenu(Menu):
         stats_rect = stats_surface.get_rect(centerx=SCREEN_WIDTH // 2, 
                                              y=result_rect.bottom + 30)
         self.screen.blit(stats_surface, stats_rect)
+        
+        # 绘制按钮
+        for button in self.buttons:
+            button.draw(self.screen)
+
+
+class HelpMenu(Menu):
+    """
+    帮助菜单类
+    """
+    
+    def __init__(self, screen, game_manager):
+        """
+        初始化帮助菜单
+        """
+        # 帮助文本内容
+        self.help_texts = [
+            "【游戏说明】",
+            "",
+            "一、卡牌类型：",
+            "  1. 怪兽卡 - 有攻击力和防御力，可进行攻击",
+            "  2. 魔法卡 - 直接产生效果（伤害、治愈、抽牌等）",
+            "  3. 陷阱卡 - 特定条件触发的效果",
+            "",
+            "二、属性克制：",
+            "  火 → 风 → 地 → 水 → 火",
+            "  光 ↔ 暗",
+            "  克制方攻击力×1.5，被克制方×0.75",
+            "",
+            "三、操作说明：",
+            "  - 点击手牌选择卡牌",
+            "  - 点击「打出卡牌」使用选中的卡牌",
+            "  - 点击场上怪兽选择攻击单位",
+            "  - 点击「攻击」按钮进行攻击",
+            "  - 点击敌方怪兽可直接攻击该怪兽",
+            "  - 点击「结束回合」结束当前回合",
+            "  - 按 ESC 键取消选择",
+            "",
+            "四、胜利条件：",
+            "  - 将敌人的生命值降至0即可获胜",
+            "  - 你的生命值降至0则失败",
+        ]
+        super().__init__(screen, game_manager)
+    
+    def _init_buttons(self):
+        """
+        初始化帮助菜单按钮
+        """
+        center_x = SCREEN_WIDTH // 2
+        
+        # 返回按钮
+        self.buttons.append(Button(
+            x=center_x - 100,
+            y=SCREEN_HEIGHT - 100,
+            text="返回主菜单",
+            callback=self._return_to_menu
+        ))
+    
+    def _return_to_menu(self):
+        """
+        返回主菜单
+        """
+        self.game_manager.go_to_menu()
+    
+    def draw(self):
+        """
+        绘制帮助菜单
+        """
+        # 绘制背景
+        if self.background:
+            self.screen.blit(self.background, (0, 0))
+        else:
+            self.screen.fill((30, 40, 60))
+        
+        # 绘制标题
+        title_text = "游戏帮助"
+        title_surface = self.fonts['title'].render(title_text, True, YELLOW)
+        title_rect = title_surface.get_rect(centerx=SCREEN_WIDTH // 2, y=50)
+        self.screen.blit(title_surface, title_rect)
+        
+        # 绘制帮助文本
+        y = title_rect.bottom + 30
+        line_height = self.fonts['medium'].get_height() + 5
+        
+        for line in self.help_texts:
+            if line.startswith("【") or line.startswith("一、") or line.startswith("二、") or line.startswith("三、") or line.startswith("四、"):
+                # 标题行使用不同颜色
+                color = YELLOW
+            else:
+                color = WHITE
+            
+            text_surface = self.fonts['medium'].render(line, True, color)
+            self.screen.blit(text_surface, (80, y))
+            y += line_height
+            
+            # 防止超出屏幕
+            if y > SCREEN_HEIGHT - 150:
+                break
         
         # 绘制按钮
         for button in self.buttons:

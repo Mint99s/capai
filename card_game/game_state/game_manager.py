@@ -11,7 +11,7 @@ from characters.player import Player
 from characters.enemy import Enemy
 from cards.card import MonsterCard, TrapCard
 from cards.card_types import check_attribute_advantage
-from ui.menu import MainMenu, GameOverMenu
+from ui.menu import MainMenu, GameOverMenu, HelpMenu
 from ui.button import Button
 from ui.card_renderer import CardRenderer
 from config import (
@@ -46,6 +46,7 @@ class GameManager:
         # UI组件
         self.main_menu = None
         self.game_over_menu = None
+        self.help_menu = None
         self.card_renderer = CardRenderer()
         self.buttons = []
         
@@ -192,6 +193,14 @@ class GameManager:
         """
         self.state = GameState.MENU
         self.game_over_menu = None
+        self.help_menu = None
+    
+    def show_help(self):
+        """
+        显示帮助界面
+        """
+        self.state = GameState.HELP
+        self.help_menu = HelpMenu(self.screen, self)
     
     def show_message(self, message, duration=2):
         """
@@ -217,6 +226,8 @@ class GameManager:
         # 根据游戏状态进行更新
         if self.state == GameState.MENU:
             self._update_menu()
+        elif self.state == GameState.HELP:
+            self._update_help()
         elif self.state == GameState.PLAYER_TURN:
             self._update_player_turn()
         elif self.state == GameState.ENEMY_TURN:
@@ -233,6 +244,14 @@ class GameManager:
         """
         mouse_pos = pygame.mouse.get_pos()
         self.main_menu.update(mouse_pos)
+    
+    def _update_help(self):
+        """
+        更新帮助界面
+        """
+        if self.help_menu:
+            mouse_pos = pygame.mouse.get_pos()
+            self.help_menu.update(mouse_pos)
     
     def _update_player_turn(self):
         """
@@ -568,6 +587,9 @@ class GameManager:
         """
         if self.state == GameState.MENU:
             self.main_menu.handle_click(pos)
+        elif self.state == GameState.HELP:
+            if self.help_menu:
+                self.help_menu.handle_click(pos)
         elif self.state == GameState.PLAYER_TURN:
             self._handle_player_click(pos)
         elif self.state in [GameState.VICTORY, GameState.DEFEAT, GameState.GAME_OVER]:
@@ -685,6 +707,8 @@ class GameManager:
         """
         if self.state == GameState.MENU:
             self._draw_menu()
+        elif self.state == GameState.HELP:
+            self._draw_help()
         elif self.state in [GameState.PLAYER_TURN, GameState.ENEMY_TURN]:
             self._draw_gameplay()
         elif self.state in [GameState.VICTORY, GameState.DEFEAT, GameState.GAME_OVER]:
@@ -697,6 +721,13 @@ class GameManager:
         绘制主菜单
         """
         self.main_menu.draw()
+    
+    def _draw_help(self):
+        """
+        绘制帮助界面
+        """
+        if self.help_menu:
+            self.help_menu.draw()
     
     def _draw_gameplay(self):
         """
@@ -799,7 +830,7 @@ class GameManager:
         
         for i in range(len(self.enemy.hand)):
             card_x = hand_start_x + i * (CARD_WIDTH * 0.4 + 5)
-            self.card_renderer.render_card_back(self.screen, card_x, card_y, 0.4)
+            self.card_renderer.render_card_back(self.screen, card_x, hand_y, 0.4)
     
     def _draw_player_area(self):
         """

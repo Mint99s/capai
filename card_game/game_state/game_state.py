@@ -11,12 +11,13 @@ class GameState(Enum):
     游戏状态枚举
     """
     MENU = 0           # 主菜单
-    PLAYING = 1        # 游戏中
-    PLAYER_TURN = 2    # 玩家回合
-    ENEMY_TURN = 3     # 敌人回合
-    GAME_OVER = 4      # 游戏结束
-    VICTORY = 5        # 胜利
-    DEFEAT = 6         # 失败
+    HELP = 1           # 帮助界面
+    PLAYING = 2        # 游戏中
+    PLAYER_TURN = 3    # 玩家回合
+    ENEMY_TURN = 4     # 敌人回合
+    GAME_OVER = 5      # 游戏结束
+    VICTORY = 6        # 胜利
+    DEFEAT = 7         # 失败
 
 
 class TurnPhase(Enum):
